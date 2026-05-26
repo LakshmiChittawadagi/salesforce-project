@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="f01e01a9-e2d1-4c4a-9836-fdd5e1dfb604" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<salesforce:sfdc-config name="Salesforce_Config" doc:name="Salesforce Config" doc:id="007ca372-4458-484a-9f7e-720bbe2e3e28" >
+		<salesforce:basic-connection username="chittawadagilakshmi.68075711c295@agentforce.com" password="deptcse@123" securityToken="hCcwd8gOp1eM02tIoXCOYU5Z" />
+	</salesforce:sfdc-config>
+	<flow name="salesforceFlow" doc:id="dfe4fe7b-9af0-468a-afa2-1c65557f211a" >
+		<http:listener doc:name="Listener" doc:id="80151f7c-63bb-41eb-926a-3e4feff00791" config-ref="HTTP_Listener_config" path="/salesforce"/>
+		<logger level="INFO" doc:name="Logger" doc:id="6990264c-ac53-4dd6-bda1-98960c4ce135" message='#["starts here"]'/>
+		<ee:transform doc:name="Transform Message" doc:id="e57a57aa-7831-4fd2-9225-fdd764c1a6b7" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload map(item,index) -> {
+	employee_Name: item.employeeName,
+	employee_email__c: item.employeeEmail ,
+	employee_phone__c: item.employeePhone,
+	employee_skills__c: item.employeeSkills
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<salesforce:create type="Emplyoee_profile__c" doc:id="258525a1-ff4c-4e48-8ac8-c3d3b8b640bf" config-ref="Salesforce_Config"/>
+		<ee:transform doc:name="Transform Message" doc:id="5aea3490-8bd6-469c-b408-ea007816e1d7" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
